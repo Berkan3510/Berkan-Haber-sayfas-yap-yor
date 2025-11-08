@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haber Portalı</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+    nav { margin-bottom: 20px; }
+    nav button { margin-right: 10px; padding: 10px 20px; cursor: pointer; }
+    .news-card { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .news-card img { max-width: 100%; border-radius: 5px; }
+    .news-card h3 { margin: 10px 0 5px; }
+    .news-card p { margin: 5px 0; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <button data-category="">Genel</button>
+    <button data-category="sports">Spor</button>
+    <button data-category="health">Sağlık</button>
+    <button data-category="entertainment">Eğlence</button>
+    <button data-category="technology">Teknoloji</button>
+  </nav>
+
+  <div id="news-container"></div>
+
+  <script>
+    const API_KEY = "pub_bb9281a1bc4449e085d641e559c96adf"; // <--- Buraya kendi NewsData.io key'ini yapıştır
+    const container = document.getElementById("news-container");
+    const buttons = document.querySelectorAll("nav button");
+
+    async function getNews(category = "") {
+      container.innerHTML = "<p>Yükleniyor...</p>";
+
+      try {
+        const url = `https://newsdata.io/api/1/news?apikey=${API_KEY}&country=tr&language=tr${category ? "&category=" + category : ""}&page=1`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!data.results || data.results.length === 0) {
+          container.innerHTML = "<p>Bu kategori için haber bulunamadı 😢</p>";
+          return;
+        }
+
+        container.innerHTML = "";
+        data.results.forEach(article => {
+          const card = document.createElement("div");
+          card.classList.add("news-card");
+          card.innerHTML = `
+            <img src="${article.image_url || 'https://via.placeholder.com/300'}" alt="Haber görseli">
+            <h3>${article.title}</h3>
+            <p>${article.description || "Açıklama bulunamadı."}</p>
+            <a href="${article.link}" target="_blank">Haberi Oku</a>
+          `;
+          container.appendChild(card);
+        });
+      } catch (error) {
+        container.innerHTML = "<p>Haberler yüklenemedi 😢</p>";
+        console.error(error);
+      }
+    }
+
+    // İlk açılışta genel haberleri getir
+    getNews();
+
+    // Kategori butonları
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => getNews(btn.dataset.category));
+    });
+  </script>
+
+</body>
+</html>

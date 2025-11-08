@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haber Akışı</title>
+  <style>
+    /* --- Genel Ayarlar --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(to bottom, #f0f4f8, #d9e2ec); color: #333; padding: 20px; }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2.2rem;
+      color: #1f2937;
+      letter-spacing: 1px;
+    }
+
+    /* --- Dropdown Kategori --- */
+    #kategoriSec {
+      display: block;
+      margin: 0 auto 30px auto;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 25px;
+      background: #1f2937;
+      color: #f0f4f8;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    #kategoriSec:hover { transform: scale(1.05); }
+
+    /* --- Haber Kartları --- */
+    #haberler {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .haber {
+      background: #ffffffcc;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .haber:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .haber img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-bottom: 2px solid #1f2937;
+      transition: transform 0.3s;
+    }
+    .haber img:hover { transform: scale(1.05); }
+
+    .haber-content {
+      padding: 15px 20px;
+    }
+    .haber h3 {
+      color: #111827;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+    .haber p {
+      font-size: 0.95rem;
+      color: #4b5563;
+      margin-bottom: 15px;
+    }
+    .haber a {
+      text-decoration: none;
+      background: #6366f1;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .haber a:hover { background: #4f46e5; }
+
+    /* --- Yükleniyor / Hata Mesajları --- */
+    #haberler p {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #6b7280;
+      grid-column: 1 / -1;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 500px) {
+      #kategoriSec { width: 90%; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Haber Akışı</h1>
+
+  <select id="kategoriSec">
+    <option value="general">Genel</option>
+    <option value="technology">Teknoloji</option>
+    <option value="sports">Spor</option>
+    <option value="health">Sağlık</option>
+    <option value="science">Bilim</option>
+    <option value="business">Ekonomi</option>
+    <option value="entertainment">Eğlence</option>
+  </select>
+
+  <div id="haberler"><p>Haberler yükleniyor...</p></div>
+
+  <script>
+    const apiKey = "2ecd860ec4844658823decf1237d140e"; 
+    const haberDiv = document.getElementById("haberler");
+    const kategoriSec = document.getElementById("kategoriSec");
+
+    window.addEventListener("load", () => { haberleriGetir("general"); });
+    kategoriSec.addEventListener("change", (e) => { haberleriGetir(e.target.value); });
+
+    function haberleriGetir(kategori) {
+      haberDiv.innerHTML = "<p>Yükleniyor...</p>";
+
+      fetch(`https://newsapi.org/v2/top-headlines?language=en&category=${kategori}&apiKey=${apiKey}`)
+        .then(response => {
+          if (!response.ok) throw new Error("Veri alınamadı!");
+          return response.json();
+        })
+        .then(data => {
+          if (!data.articles || data.articles.length === 0) {
+            haberDiv.innerHTML = "<p>Bu kategoride haber bulunamadı.</p>";
+            return;
+          }
+
+          haberDiv.innerHTML = "";
+          data.articles.forEach(haber => {
+            const haberKutusu = document.createElement("div");
+            haberKutusu.className = "haber";
+            haberKutusu.innerHTML = `
+              <img src="${haber.urlToImage || 'https://via.placeholder.com/300x200'}" alt="Haber Görseli">
+              <div class="haber-content">
+                <h3>${haber.title}</h3>
+                <p>${haber.description || "Açıklama bulunmuyor."}</p>
+                <a href="${haber.url}" target="_blank">Haberi Oku</a>
+              </div>
+            `;
+            haberDiv.appendChild(haberKutusu);
+          });
+        })
+        .catch(error => {
+          haberDiv.innerHTML = `<p>Hata oluştu: ${error.message}</p>`;
+        });
+    }
+  </script>
+
+</body>
+</html>
